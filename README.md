@@ -16,9 +16,16 @@ The following must be created or supplied separately when setting up a new syste
 | `/var/lib/radicale/users` | File used by Radicale. Create using `htpasswd' |
 | `/etc/rclone/proton.conf` | Rclone configuration containing the Proton Drive authentication credentials. |
 | `/var/lib/home-automation/password` | Shared camera and Frigate/HA MQTT password |
-
+| `/var/lib/home-assistant/secrets.yaml` | Home Assistant YAML secrets |
+| `/var/lib/AdGuardHome/AdGuardHome.yaml` | AdGuard Home state, including the administrator's bcrypt password hash |
 
 The rest of the service configuration and required system directories are created and managed by NixOS.
+
+## LAN Services
+
+```text
+http://192.168.0.91:3000 AdGuard Home
+```
 
 ## Tailscale Serve
 
