@@ -1,6 +1,9 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
+  # PostgreSQL major versions require a manual cluster migration before switching.
+  services.postgresql.package = pkgs.postgresql_19;
+
   # Create media directory if it doesn't exist
   systemd.tmpfiles.rules = [
     "d /srv/immich 0750 immich users -"
