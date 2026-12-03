@@ -18,6 +18,8 @@ The following must be created or supplied separately when setting up a new syste
 | `/var/lib/home-automation/password` | Shared camera and Frigate/HA MQTT password |
 | `/var/lib/home-assistant/secrets.yaml` | Home Assistant YAML secrets |
 | `/var/lib/AdGuardHome/AdGuardHome.yaml` | AdGuard Home state, including the administrator's bcrypt password hash |
+| `/mnt/backup/media/movies` | Jellyfin movie library |
+| `/home/server/.config/tv-wake.curl` | TV wake webhook URL. |
 
 The rest of the service configuration and required system directories are created and managed by NixOS.
 
@@ -46,7 +48,10 @@ https://n150.tail617a34.ts.net:8446
 
 https://n150.tail617a34.ts.net:8447
     → http://127.0.0.1:80 Frigate
-    ```
+
+https://n150.tail617a34.ts.net:8448
+    → http://127.0.0.1:8096 Jellyfin
+```
 
 ## Rebuild
 
