@@ -1,14 +1,16 @@
-{ pkgs, ... }:
-
 {
-  boot.supportedFilesystems = [ "ntfs" ];
+  boot = {
+    supportedFilesystems = [ "ntfs" ];
 
-  boot.loader.grub = {
-    enable = true;
-    device = "nodev";
-    efiSupport = true;
-    efiInstallAsRemovable = true;
+    loader = {
+      grub = {
+        enable = true;
+        device = "nodev";
+        efiSupport = true;
+        efiInstallAsRemovable = true;
+      };
+
+      efi.canTouchEfiVariables = false;
+    };
   };
-
-  boot.loader.efi.canTouchEfiVariables = false;
 }

@@ -1,21 +1,5 @@
 { pkgs, username, ... }:
 
-let
-  streamingApps = map
-    ({ id, name, url }:
-      pkgs.makeDesktopItem {
-        name = "bigscreen-${id}";
-        desktopName = name;
-        comment = "Watch ${name} in Firefox";
-        exec = "${pkgs.firefox}/bin/firefox --kiosk --new-window ${url}";
-        icon = "applications-multimedia";
-        categories = [ "AudioVideo" "Video" ];
-      })
-    [
-      { id = "netflix"; name = "Netflix"; url = "https://www.netflix.com/"; }
-      { id = "disneyplus"; name = "Disney+"; url = "https://www.disneyplus.com/"; }
-    ];
-in
 {
   services = {
     xserver.enable = false;
@@ -41,7 +25,6 @@ in
       enable = true;
       pulse.enable = true;
     };
-
   };
 
   programs.moonlight-qt.enable = true;
@@ -67,10 +50,8 @@ in
 
   environment.systemPackages = with pkgs; [
     kdePackages.plasma-bigscreen
-    kdePackages.plasma-keyboard
     vacuum-tube
     firefox
-    kodi
     zed-editor
-  ] ++ streamingApps;
+  ];
 }
