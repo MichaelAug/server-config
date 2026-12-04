@@ -6,10 +6,15 @@
       enable = true;
       host = "0.0.0.0";
       port = 8090;
+
+      environment = {
+        APP_URL = "https://n150.tail617a34.ts.net:8449";
+      };
     };
 
     agent = {
       enable = true;
+      smartmon.enable = true;
       environmentFile = "/etc/beszel-agent.env";
 
       environment = {
