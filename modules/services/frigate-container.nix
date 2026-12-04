@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  serverLanIp,
+  ...
+}:
 
 let
   frigateConfig = ../../frigate.yml;
@@ -17,7 +22,7 @@ in
       # Map host ports to Podman ports
       ports = [
         "127.0.0.1:80:8971"
-        "192.168.0.91:8971:8971"
+        "${serverLanIp}:8971:8971"
         "127.0.0.1:8554:8554" # go2rtc RTSP for Home Assistant
       ];
 

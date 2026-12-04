@@ -1,4 +1,4 @@
-{ ... }:
+{ serverLanIp, ... }:
 
 {
   services.adguardhome = {
@@ -6,9 +6,9 @@
     mutableSettings = true;
     openFirewall = false;
     settings = {
-      http.address = "192.168.0.91:3000";
+      http.address = "${serverLanIp}:3000";
       dns = {
-        bind_hosts = [ "192.168.0.91" ];
+        bind_hosts = [ serverLanIp ];
         port = 53;
         allowed_clients = [ "192.168.0.0/24" ];
         upstream_dns = [ "https://dns.quad9.net/dns-query" ];

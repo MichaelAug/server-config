@@ -17,6 +17,7 @@ The following must be created or supplied separately when setting up a new syste
 | `/etc/rclone/proton.conf` | Rclone configuration containing the Proton Drive authentication credentials. |
 | `/etc/restic/critical-password` | Restic password file for the critical and personal repositories and their copies |
 | `/etc/restic/other-password` | Restic password file for the other repository and its copies |
+| `/etc/beszel-agent.env` | Beszel agent enrollment key and token |
 | `/var/lib/home-automation/password` | Shared camera and Frigate/HA MQTT password |
 | `/var/lib/home-assistant/secrets.yaml` | Home Assistant YAML secrets |
 | `/var/lib/AdGuardHome/AdGuardHome.yaml` | AdGuard Home state, including the administrator's bcrypt password hash |
@@ -53,6 +54,9 @@ https://n150.tail617a34.ts.net:8447
 
 https://n150.tail617a34.ts.net:8448
     → http://127.0.0.1:8096 Jellyfin
+
+https://n150.tail617a34.ts.net:8449
+    → http://127.0.0.1:8090 Beszel
 ```
 
 ## Rebuild
