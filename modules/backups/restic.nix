@@ -90,6 +90,7 @@ in
         "/srv/immich/library"
         "/srv/immich/profile"
         "/srv/immich/upload"
+        "/var/lib/home-assistant/backups"
       ];
 
       # Give Immich's 02:00 database dump time to finish.
