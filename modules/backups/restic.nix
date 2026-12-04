@@ -99,21 +99,23 @@ in
     };
   };
 
-  # Allow boot with the external HDD unplugged.
   fileSystems.${hddMount} = {
     device = "UUID=cc6c2ee8-67ac-4c26-9f6c-2ed5840bfa65";
     fsType = "btrfs";
+
+    # Allow boot with the external HDD unplugged.
     options = [ "nofail" ];
   };
 
   systemd.services.restic-copy-hdd = {
     description = "Replicate Restic repositories to HDD";
 
-    unitConfig.ConditionPathIsMountPoint = hddMount;
-
     serviceConfig = {
       Type = "oneshot";
       Environment = "HOME=/root";
+
+      # Fail the service if HDD not mounted
+      ExecStartPre = "${pkgs.util-linux}/bin/mountpoint -q ${hddMount}";
 
       ExecStart = copyCommands hddMount [
         "critical"
