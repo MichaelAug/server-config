@@ -15,6 +15,8 @@ The following must be created or supplied separately when setting up a new syste
 | `/home/server/.ssh/authorized_keys` | SSH public keys used to authenticate the `server` user |
 | `/var/lib/radicale/users` | File used by Radicale. Create using `htpasswd' |
 | `/etc/rclone/proton.conf` | Rclone configuration containing the Proton Drive authentication credentials. |
+| `/etc/restic/critical-password` | Restic password file for the critical and personal repositories and their copies |
+| `/etc/restic/other-password` | Restic password file for the other repository and its copies |
 | `/var/lib/home-automation/password` | Shared camera and Frigate/HA MQTT password |
 | `/var/lib/home-assistant/secrets.yaml` | Home Assistant YAML secrets |
 | `/var/lib/AdGuardHome/AdGuardHome.yaml` | AdGuard Home state, including the administrator's bcrypt password hash |

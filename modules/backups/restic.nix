@@ -1,91 +1,191 @@
-{ pkgs, ... }:
-
 {
-  # Install the Restic CLI so it is available for manual restores,
-  # repository checks, snapshots, etc.
-  environment.systemPackages = [
-    pkgs.restic
+  config,
+  pkgs,
+  username,
+  utils,
+  ...
+}:
+
+let
+  inherit (config.services.restic.backups) critical other;
+
+  # Look up each copy source by repository name.
+  repositories = {
+    inherit critical other;
+
+    # Personal snapshots arrive over SFTP without a local backup job.
+    personal = {
+      repository = "/srv/restic/personal";
+      # Reuse the critical repository's password file.
+      inherit (critical) passwordFile;
+    };
+  };
+
+  localRetention = [
+    "--keep-daily 7"
+    "--keep-weekly 4"
+    "--keep-monthly 6"
+    "--keep-yearly 1"
   ];
+
+  hddMount = "/mnt/backup";
+
+  copyCommands =
+    destination: names:
+    map (
+      name:
+      let
+        source = repositories.${name};
+      in
+      utils.escapeSystemdExecArgs [
+        "${pkgs.restic}/bin/restic"
+        "--repo"
+        "${destination}/${name}"
+        "--password-file"
+        source.passwordFile
+        "copy"
+        "--from-repo"
+        source.repository
+        "--from-password-file"
+        source.passwordFile
+      ]
+    ) names;
+in
+{
+  environment.systemPackages = [ pkgs.restic ];
 
   systemd.tmpfiles.rules = [
     # Restic repositories stored on the internal SSD.
     #
     # Critical and other are managed locally by root.
     # Personal is populated remotely over SFTP by the server user.
-    "d /srv/restic 0750 server users -"
-    "d /srv/restic/personal 0700 server users -"
+    "d /srv/restic 0750 ${username} users -"
+    "d ${repositories.personal.repository} 0700 ${username} users -"
 
-    "d /srv/restic/critical 0700 root root -"
-    "d /srv/restic/other 0700 root root -"
+    "d ${critical.repository} 0700 root root -"
+    "d ${other.repository} 0700 root root -"
   ];
 
   services.restic.backups = {
-    # Critical backup repository.
-    #
-    # Contains data that is particularly important to preserve
     critical = {
-      # Restic repository stored on the internal SSD
       repository = "/srv/restic/critical";
       passwordFile = "/etc/restic/critical-password";
 
       paths = [
-        # Radicale's persistent data, including calendars,
-        # contacts and its authentication data.
         "/var/lib/radicale"
-
-        # Actual user data managed by Syncthing.
-        # Syncthing's configuration/database itself is not backed up
-        # because the service configuration is declarative in NixOS.
-        "/home/server/Sync/Documents"
+        "/home/${username}/Sync/Documents"
       ];
 
-      # Run the critical backup at 02:30 every day.
-      timerConfig = {
-        OnCalendar = "02:30";
-      };
-
-      pruneOpts = [
-        "--keep-daily 7"
-        "--keep-weekly 4"
-        "--keep-monthly 6"
-        "--keep-yearly 1"
-      ];
+      timerConfig.OnCalendar = "02:30";
+      pruneOpts = localRetention;
     };
 
-    # Other backup repository.
-    #
-    # Used for larger / less critical data. Currently this includes
-    # the useful parts of the Immich data.
     other = {
-      # Restic repository stored on the internal SSD.
       repository = "/srv/restic/other";
 
-      # Separate password from the Critical repository.
       passwordFile = "/etc/restic/other-password";
 
       paths = [
-        # Immich's PostgreSQL database backups created by Immich itself.
         "/srv/immich/backups"
-
-        # Immich asset directories that should be preserved.
         "/srv/immich/library"
         "/srv/immich/profile"
         "/srv/immich/upload"
       ];
 
-      # Run after Immich's automatic database backup at 02:00.
-      # This gives Immich time to finish creating the database backup
-      # before Restic captures /srv/immich/backups.
-      timerConfig = {
-        OnCalendar = "02:15";
-      };
+      # Give Immich's 02:00 database dump time to finish.
+      timerConfig.OnCalendar = "02:15";
+      pruneOpts = localRetention;
+    };
+  };
 
-      pruneOpts = [
-        "--keep-daily 7"
-        "--keep-weekly 4"
-        "--keep-monthly 6"
-        "--keep-yearly 1"
+  # Allow boot with the external HDD unplugged.
+  fileSystems.${hddMount} = {
+    device = "UUID=cc6c2ee8-67ac-4c26-9f6c-2ed5840bfa65";
+    fsType = "btrfs";
+    options = [ "nofail" ];
+  };
+
+  systemd.services.restic-copy-hdd = {
+    description = "Replicate Restic repositories to HDD";
+
+    unitConfig.ConditionPathIsMountPoint = hddMount;
+
+    serviceConfig = {
+      Type = "oneshot";
+      Environment = "HOME=/root";
+
+      ExecStart = copyCommands hddMount [
+        "critical"
+        "other"
+        "personal"
       ];
+    };
+  };
+
+  systemd.timers.restic-copy-hdd = {
+    wantedBy = [ "timers.target" ];
+
+    timerConfig.OnCalendar = "03:00";
+  };
+
+  systemd.services.proton-restic-copy = {
+    description = "Copy critical and personal Restic repositories to Proton Drive";
+
+    serviceConfig = {
+      Type = "oneshot";
+      Environment = "HOME=/root";
+      TimeoutStartSec = "infinity";
+
+      ExecStartPre = "${pkgs.systemd}/bin/systemctl start proton-restic-endpoint.service";
+
+      ExecStart = copyCommands "rest:http://127.0.0.1:8080" [
+        "critical"
+        "personal"
+      ];
+
+      ExecStopPost = "${pkgs.systemd}/bin/systemctl stop proton-restic-endpoint.service";
+
+      User = "root";
+    };
+  };
+
+  systemd.timers.proton-restic-copy = {
+    description = "Periodically copy critical and personal Restic repositories to Proton Drive";
+
+    wantedBy = [ "timers.target" ];
+
+    timerConfig = {
+      OnCalendar = "04:00";
+      Persistent = true;
+      RandomizedDelaySec = "30m";
+    };
+  };
+
+  systemd.services.restic-copy-ssh = {
+    description = "Copy Restic backups over SSH";
+
+    serviceConfig = {
+      Type = "oneshot";
+      User = "root";
+      Environment = "HOME=/root";
+      TimeoutStartSec = "2h";
+
+      ExecStart = copyCommands "sftp:restic@nix-desktop:/srv/restic" [
+        "critical"
+        "other"
+      ];
+    };
+  };
+
+  systemd.timers.restic-copy-ssh = {
+    description = "Periodically copy Restic repositories over SSH";
+
+    wantedBy = [ "timers.target" ];
+
+    timerConfig = {
+      OnCalendar = "11:30";
+      RandomizedDelaySec = "30m";
+      Persistent = true;
     };
   };
 }
