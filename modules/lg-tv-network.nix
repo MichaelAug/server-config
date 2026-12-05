@@ -18,6 +18,15 @@ let
   # Assign fixed addresses to the TV on their direct Ethernet link.
   tvGateway = "10.50.0.1";
   tvAddress = "10.50.0.2";
+  # Set the reserved LAN IPv4 of the trusted workstation to enable Developer Mode access.
+  developerLanIp = "192.168.0.103";
+  developerPorts = "{ 9922, 9991 }";
+  developerReply = "ip saddr ${tvAddress} ip daddr ${developerLanIp} tcp sport ${developerPorts} ct original ip saddr ${developerLanIp} ct original ip daddr ${tvAddress} ct direction reply ct state established";
+
+  # Match replies to webOS connections initiated by Home Assistant on the N150.
+  webosReply = "ip saddr ${tvAddress} ip daddr ${tvGateway} tcp sport { 3000, 3001 } ct original ip saddr ${tvGateway} ct original ip daddr ${tvAddress} ct direction reply ct state established";
+  # The TV can stream Jellyfin from the gateway address on its own subnet.
+  jellyfinRequest = "ip saddr ${tvAddress} ip daddr ${tvGateway} tcp dport 8096 ct direction original ct state { new, established }";
 
   rules = pkgs.writeText "lg-tv.nft" ''
     # Replace only the TV table in one nftables transaction.
@@ -42,8 +51,11 @@ let
         meta nfproto ipv6 counter drop
         ip saddr != ${tvAddress} counter drop
         ct state invalid counter drop
-        # Exempt gateway DNS before blocking private destinations and external DNS ports.
+        # Exempt the approved local traffic before blocking private destinations.
         ip daddr ${tvGateway} meta l4proto { tcp, udp } th dport 53 return
+        ${webosReply} return
+        ${jellyfinRequest} return
+        ${lib.optionalString (developerLanIp != null) "${developerReply} return"}
         ip daddr @non_internet_ipv4 counter drop
         meta l4proto { tcp, udp } th dport { 53, 853 } counter drop
       }
@@ -55,12 +67,14 @@ let
           meta l4proto { tcp, udp } th dport 53 counter dnat ip to ${serverLanIp}
       }
 
-      # Allow only TV DNS requests redirected from the gateway to AdGuard.
+      # Allow approved local services and replies to N150 webOS control.
       chain input_guard {
         type filter hook input priority -10; policy accept;
         iifname != "${tvInterface}" return
         ip saddr ${tvAddress} ip daddr ${serverLanIp} ct original ip daddr ${tvGateway} \
           ct status dnat meta l4proto { tcp, udp } th dport 53 counter accept
+        ${webosReply} counter accept
+        ${jellyfinRequest} counter accept
         counter drop
       }
 
@@ -74,6 +88,10 @@ let
       chain tv_outbound {
         # Block destination NAT on the N150, including container port forwards.
         ct status dnat counter drop
+        ${lib.optionalString (developerLanIp != null) ''
+          # Return Developer Mode replies directly to the trusted workstation.
+          oifname "${upstreamInterface}" rt ip nexthop ${developerLanIp} ${developerReply} counter accept
+        ''}
         ip daddr @non_internet_ipv4 counter drop
         # Require the normal Ethernet route through the home router.
         oifname "${upstreamInterface}" ip saddr ${tvAddress} rt ip nexthop ${upstreamGateway} \
@@ -81,8 +99,12 @@ let
         counter drop
       }
 
-      # Allow replies to connections the TV opened through source NAT.
+      # Allow internet replies and TCP connections from the trusted workstation.
       chain tv_inbound {
+        ${lib.optionalString (developerLanIp != null) ''
+          iifname "${upstreamInterface}" ip saddr ${developerLanIp} ip daddr ${tvAddress} \
+            tcp dport ${developerPorts} ct direction original ct state { new, established } counter accept
+        ''}
         iifname "${upstreamInterface}" ip daddr ${tvAddress} ct status snat \
           ct direction reply ct state { established, related } counter accept
         counter drop
@@ -151,7 +173,7 @@ in
 
   # These accepts also need to pass the existing NixOS host firewall.
   networking.firewall.interfaces.${tvInterface} = {
-    allowedTCPPorts = [ 53 ];
+    allowedTCPPorts = [ 53 8096 ];
     allowedUDPPorts = [ 53 ];
   };
   # Add the TV to AdGuard's existing DNS client allowlist.
