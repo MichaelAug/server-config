@@ -11,7 +11,7 @@
   virtualisation.oci-containers = {
     backend = "podman";
     containers.homeassistant = {
-      image = "ghcr.io/home-assistant/home-assistant:2026.12.0";
+      image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
       environment.TZ = "Europe/London";
       volumes = [
         "/var/lib/home-assistant:/config"

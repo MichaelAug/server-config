@@ -17,7 +17,7 @@ in
     backend = "podman";
 
     containers.frigate = {
-      image = "ghcr.io/blakeblackshear/frigate:0.18.2";
+      image = "ghcr.io/blakeblackshear/frigate:0.18.4";
 
       # Map host ports to Podman ports
       ports = [
