@@ -19,6 +19,7 @@
       restic-other = { };
       restic-ssh = { };
       proton = { };
+      frigate-config = { };
       tv-wake.owner = username;
       radicale-users.owner = "radicale";
       beszel-agent.restartUnits = [ "beszel-agent.service" ];

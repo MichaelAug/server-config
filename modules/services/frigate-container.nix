@@ -6,9 +6,6 @@
   ...
 }:
 
-let
-  frigateConfig = ../../frigate.yml;
-in
 {
   sops.templates."frigate.env" = {
     content = "FRIGATE_PASSWORD=${config.sops.placeholder.home-automation}\n";
@@ -68,7 +65,7 @@ in
     install -d -m 0750 /mnt/backup/frigate
 
     if [ ! -e /var/lib/frigate/config/config.yml ]; then
-      install -m 0640 ${frigateConfig} /var/lib/frigate/config/config.yml
+      install -m 0600 ${config.sops.secrets.frigate-config.path} /var/lib/frigate/config/config.yml
     fi
   '';
 }
