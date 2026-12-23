@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
 {
   # Make sure NixOS HA is not enabled, we're using a container
@@ -15,6 +15,7 @@
       environment.TZ = "Europe/London";
       volumes = [
         "/var/lib/home-assistant:/config"
+        "${config.sops.secrets.home-assistant.path}:/config/secrets.yaml:ro"
         "/run/dbus:/run/dbus:ro"
       ];
       extraOptions = [

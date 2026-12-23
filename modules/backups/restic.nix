@@ -69,9 +69,10 @@ in
   services.restic.backups = {
     critical = {
       repository = "/srv/restic/critical";
-      passwordFile = "/etc/restic/critical-password";
+      passwordFile = config.sops.secrets.restic-critical.path;
 
       paths = [
+        config.sops.age.keyFile
         "/var/lib/radicale"
         "/home/${username}/Sync/Documents"
       ];
@@ -83,7 +84,7 @@ in
     other = {
       repository = "/srv/restic/other";
 
-      passwordFile = "/etc/restic/other-password";
+      passwordFile = config.sops.secrets.restic-other.path;
 
       paths = [
         "/srv/immich/backups"

@@ -6,25 +6,24 @@ NixOS configuration for my home server, managed with flakes.
 
 All `.nix` files in `modules/` are automatically discovered and loaded by the flake. Each module should be self-contained around a particular system concern or service.
 
-## Files and Directories Not Created by NixOS
+## Decrypt secrets on setup
 
-The following must be created or supplied separately when setting up a new system:
+Before the first rebuild, replace `/path/to/key.txt` with the path to the existing age private key for `secrets.yaml`. Run these commands from the repository root.
 
-| Path | Purpose |
-|---|---|
-| `/home/server/.ssh/authorized_keys` | SSH public keys used to authenticate the `server` user |
-| `/var/lib/radicale/users` | File used by Radicale. Create using `htpasswd' |
-| `/etc/rclone/proton.conf` | Rclone configuration containing the Proton Drive authentication credentials. |
-| `/etc/restic/critical-password` | Restic password file for the critical and personal repositories and their copies |
-| `/etc/restic/other-password` | Restic password file for the other repository and its copies |
-| `/etc/beszel-agent.env` | Beszel agent enrollment key and token |
-| `/var/lib/home-automation/password` | Shared camera and Frigate/HA MQTT password |
-| `/var/lib/home-assistant/secrets.yaml` | Home Assistant YAML secrets |
-| `/var/lib/AdGuardHome/AdGuardHome.yaml` | AdGuard Home state, including the administrator's bcrypt password hash |
-| `/mnt/backup/media/movies` | Jellyfin movie library |
-| `/home/server/.config/tv-wake.curl` | TV wake webhook URL. |
+```bash
+sudo install -d -m 0700 /var/lib/sops-nix
+sudo install -m 0600 /path/to/key.txt /var/lib/sops-nix/key.txt
+sudo nixos-rebuild switch --flake .#server
+```
 
-The rest of the service configuration and required system directories are created and managed by NixOS.
+Verify the files and permissions with `sudo ls -la /run/secrets/`.
+
+## Editing secrets
+
+```bash
+sudo env SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt EDITOR=hx sops edit secrets.yaml
+sudo nixos-rebuild switch --flake .#server
+```
 
 ## LAN Services
 

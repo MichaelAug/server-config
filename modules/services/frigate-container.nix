@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   serverLanIp,
@@ -7,10 +8,13 @@
 
 let
   frigateConfig = ../../frigate.yml;
-  passwordFile = "/var/lib/home-automation/password";
-  frigateEnvironmentFile = "/run/frigate/env";
 in
 {
+  sops.templates."frigate.env" = {
+    content = "FRIGATE_PASSWORD=${config.sops.placeholder.home-automation}\n";
+    restartUnits = [ "podman-frigate.service" ];
+  };
+
   virtualisation.podman.enable = true;
 
   virtualisation.oci-containers = {
@@ -35,9 +39,7 @@ in
         TZ = "Europe/London";
       };
 
-      environmentFiles = [
-        frigateEnvironmentFile
-      ];
+      environmentFiles = [ config.sops.templates."frigate.env".path ];
 
       extraOptions = [
         "--device=/dev/dri/renderD128:/dev/dri/renderD128"
@@ -65,22 +67,8 @@ in
     fi
     install -d -m 0750 /mnt/backup/frigate
 
-    if [ ! -s ${passwordFile} ]; then
-      echo "Missing ${passwordFile}" >&2
-      exit 1
-    fi
-
     if [ ! -e /var/lib/frigate/config/config.yml ]; then
       install -m 0640 ${frigateConfig} /var/lib/frigate/config/config.yml
     fi
-
-    install -d -m 0750 /run/frigate
-
-    umask 077
-    printf 'FRIGATE_PASSWORD=%s\n' \
-      "$(cat ${passwordFile})" \
-      > ${frigateEnvironmentFile}
-
-    chmod 0600 ${frigateEnvironmentFile}
   '';
 }

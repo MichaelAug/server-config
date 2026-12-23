@@ -1,4 +1,4 @@
-{ pkgs, username, ... }:
+{ config, pkgs, username, ... }:
 
 {
   services.udev.extraRules = ''
@@ -13,7 +13,7 @@
       User = username;
       ExecStart = ''
         ${pkgs.curl}/bin/curl -q \
-          --config /home/${username}/.config/tv-wake.curl \
+          --config ${config.sops.secrets.tv-wake.path} \
           --request POST \
           --max-time 10 \
           --silent \

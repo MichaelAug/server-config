@@ -1,13 +1,13 @@
-{ username, ... }:
+{ config, ... }:
 
 {
   # Configure SSH server
   services.openssh = {
     enable = true;
 
-    authorizedKeysFiles = [
-      "/home/${username}/.ssh/authorized_keys"
-    ];
+    # Restrict each login to its own key list.
+    authorizedKeysInHomedir = false;
+    authorizedKeysFiles = [ "/run/secrets/authorized-keys-%u" ];
 
     settings = {
       PasswordAuthentication = false;
@@ -27,7 +27,7 @@
   programs.ssh.extraConfig = ''
     Host nix-desktop
       User restic
-      IdentityFile /root/.ssh/n150
+      IdentityFile ${config.sops.secrets.restic-ssh.path}
       IdentitiesOnly yes
   '';
 }

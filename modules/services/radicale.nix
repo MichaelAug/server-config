@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   services.radicale = {
@@ -11,7 +11,7 @@
 
       auth = {
         type = "htpasswd";
-        htpasswd_filename = "/var/lib/radicale/users";
+        htpasswd_filename = config.sops.secrets.radicale-users.path;
         htpasswd_encryption = "bcrypt";
       };
 

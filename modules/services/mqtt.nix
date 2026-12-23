@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   services.mosquitto = {
@@ -10,11 +10,11 @@
         settings.allow_anonymous = false;
         users = {
           frigate = {
-            passwordFile = "/var/lib/home-automation/password";
+            passwordFile = config.sops.secrets.home-automation.path;
             acl = [ "readwrite frigate/#" ];
           };
           homeassistant = {
-            passwordFile = "/var/lib/home-automation/password";
+            passwordFile = config.sops.secrets.home-automation.path;
             acl = [ "readwrite frigate/#" ];
           };
         };

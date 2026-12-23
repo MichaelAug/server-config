@@ -1,4 +1,4 @@
-{ serverLanIp, ... }:
+{ config, serverLanIp, ... }:
 
 {
   services.beszel = {
@@ -15,7 +15,7 @@
     agent = {
       enable = true;
       smartmon.enable = true;
-      environmentFile = "/etc/beszel-agent.env";
+      environmentFile = config.sops.secrets.beszel-agent.path;
 
       environment = {
         LISTEN = "127.0.0.1:45876";
@@ -32,9 +32,6 @@
     # Bring up the Podman API socket before the agent connects to it.
     wants = [ "podman.socket" ];
     after = [ "podman.socket" ];
-
-    # Skip agent startup until its enrollment environment file exists.
-    unitConfig.ConditionPathExists = "/etc/beszel-agent.env";
 
     serviceConfig = {
       # Access to the rootful Podman socket also permits managing containers.
