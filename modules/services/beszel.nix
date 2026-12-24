@@ -1,10 +1,10 @@
-{ config, serverLanIp, ... }:
+{ config, ... }:
 
 {
   services.beszel = {
     hub = {
       enable = true;
-      host = "0.0.0.0";
+      host = "127.0.0.1";
       port = 8090;
 
       environment = {
@@ -19,7 +19,7 @@
 
       environment = {
         LISTEN = "127.0.0.1:45876";
-        HUB_URL = "http://${serverLanIp}:8090";
+        HUB_URL = "http://127.0.0.1:8090";
         EXTRA_FILESYSTEMS = "/mnt/backup";
 
         # Read container status and metrics for Home Assistant and Frigate.
@@ -38,6 +38,4 @@
       SupplementaryGroups = [ "podman" ];
     };
   };
-
-  networking.firewall.interfaces.enp2s0.allowedTCPPorts = [ 8090 ];
 }

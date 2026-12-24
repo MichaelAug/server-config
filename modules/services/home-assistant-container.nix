@@ -4,8 +4,8 @@
   # Make sure NixOS HA is not enabled, we're using a container
   services.home-assistant.enable = lib.mkForce false;
 
-  # Direct access for devices on the home network.
-  networking.firewall.interfaces.enp2s0.allowedTCPPorts = [ 8123 ];
+  # Allow Home Assistant device discovery.
+  networking.firewall.interfaces.enp2s0.allowedUDPPorts = [ 1900 ];
 
   virtualisation.podman.enable = true;
   virtualisation.oci-containers = {

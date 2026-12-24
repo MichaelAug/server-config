@@ -1,61 +1,53 @@
 # N150 Home Server
 
-NixOS configuration for my home server, managed with flakes.
-
 ## Structure
 
-All `.nix` files in `modules/` are automatically discovered and loaded by the flake. Each module should be self-contained around a particular system concern or service.
+All `.nix` files under `modules/` are automatically loaded by the flake.
 
-## Decrypt secrets on setup
+## Initial setup
 
 Before the first rebuild, replace `/path/to/key.txt` with the path to the existing age private key for `secrets.yaml`. Run these commands from the repository root.
 
 ```bash
 sudo install -d -m 0700 /var/lib/sops-nix
 sudo install -m 0600 /path/to/key.txt /var/lib/sops-nix/key.txt
-sudo nixos-rebuild switch --flake .#server
 ```
 
-Verify the files and permissions with `sudo ls -la /run/secrets/`.
+Follow the [rebuild instructions](#rebuild), then verify the files and permissions with `sudo ls -la /run/secrets/`.
 
 ## Editing secrets
 
 ```bash
-sudo env SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt EDITOR=hx sops edit secrets.yaml
-sudo nixos-rebuild switch --flake .#server
+sudo SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt sops edit secrets.yaml
 ```
 
-## LAN Services
+## Services
 
-```text
-http://192.168.0.91:3000 AdGuard Home
-```
+Web services are accessible over HTTPS through Tailscale Serve.
 
-## Tailscale Serve
+| Service | HTTPS port |
+| --- | --- |
+| Immich | [443](https://n150.tail617a34.ts.net) |
+| Home Assistant | [8444](https://n150.tail617a34.ts.net:8444) |
+| Syncthing | [8445](https://n150.tail617a34.ts.net:8445) |
+| Radicale | [8446](https://n150.tail617a34.ts.net:8446) |
+| Frigate | [8447](https://n150.tail617a34.ts.net:8447) |
+| Jellyfin | [8448](https://n150.tail617a34.ts.net:8448) |
+| Beszel | [8449](https://n150.tail617a34.ts.net:8449) |
+| AdGuard Home | [8450](https://n150.tail617a34.ts.net:8450) |
 
-Tailscale Serve terminates HTTPS and reverse-proxies each port to the service's local HTTP port. All endpoints are tailnet-only.
+### Configure Tailscale Serve
 
-```text
-https://n150.tail617a34.ts.net:443
-    → http://127.0.0.1:2283 Immich
-
-https://n150.tail617a34.ts.net:8444
-    → http://127.0.0.1:8123 Home Assistant
-
-https://n150.tail617a34.ts.net:8445
-    → http://127.0.0.1:8384 Syncthing
-
-https://n150.tail617a34.ts.net:8446
-    → http://127.0.0.1:5232 Radicale / CalDAV
-
-https://n150.tail617a34.ts.net:8447
-    → http://127.0.0.1:80 Frigate
-
-https://n150.tail617a34.ts.net:8448
-    → http://127.0.0.1:8096 Jellyfin
-
-https://n150.tail617a34.ts.net:8449
-    → http://127.0.0.1:8090 Beszel
+```bash
+sudo tailscale serve --bg --https=443 http://127.0.0.1:2283
+sudo tailscale serve --bg --https=8444 http://127.0.0.1:8123
+sudo tailscale serve --bg --https=8445 http://127.0.0.1:8384
+sudo tailscale serve --bg --https=8446 http://127.0.0.1:5232
+sudo tailscale serve --bg --https=8447 http://127.0.0.1:80
+sudo tailscale serve --bg --https=8448 http://127.0.0.1:8096
+sudo tailscale serve --bg --https=8449 http://127.0.0.1:8090
+sudo tailscale serve --bg --https=8450 http://127.0.0.1:3000
+tailscale serve status
 ```
 
 ## Rebuild
@@ -72,7 +64,7 @@ Or using `nh`:
 nh os switch .
 ```
 
-## Updating Home Assistant and Frigate
+## Updating containers
 
 Change the version tag in the `image` setting of the relevant module:
 

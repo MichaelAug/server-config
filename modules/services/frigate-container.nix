@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  serverLanIp,
   ...
 }:
 
@@ -20,10 +19,9 @@
     containers.frigate = {
       image = "ghcr.io/blakeblackshear/frigate:0.18.4";
 
-      # Map host ports to Podman ports
+      # Keep the authenticated UI and RTSP restream local.
       ports = [
         "127.0.0.1:80:8971"
-        "${serverLanIp}:8971:8971"
         "127.0.0.1:8554:8554" # go2rtc RTSP for Home Assistant
       ];
 

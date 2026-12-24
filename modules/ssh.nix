@@ -1,9 +1,15 @@
 { config, ... }:
 
 {
+  networking.firewall.interfaces = {
+    enp2s0.allowedTCPPorts = [ 22 ];
+    tailscale0.allowedTCPPorts = [ 22 ];
+  };
+
   # Configure SSH server
   services.openssh = {
     enable = true;
+    openFirewall = false;
 
     # Restrict each login to its own key list.
     authorizedKeysInHomedir = false;

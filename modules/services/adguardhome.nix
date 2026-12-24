@@ -7,7 +7,7 @@
     openFirewall = false;
 
     settings = {
-      http.address = "${serverLanIp}:3000";
+      http.address = "127.0.0.1:3000";
 
       dns = {
         # Listen exclusively on the server's LAN address.
@@ -78,9 +78,9 @@
     };
   };
 
-  # Expose DNS and the administration interface on the LAN.
+  # Expose DNS on the LAN.
   networking.firewall.interfaces.enp2s0 = {
-    allowedTCPPorts = [ 53 3000 ];
+    allowedTCPPorts = [ 53 ];
     allowedUDPPorts = [ 53 ];
   };
 

@@ -12,6 +12,9 @@
     enable = true;
 
     settings = {
+      # Allow the hostname forwarded by Tailscale Serve.
+      gui.insecureSkipHostcheck = true;
+
       options = {
         globalAnnounceEnabled = false;
         localAnnounceEnabled = false;
@@ -43,9 +46,6 @@
         };
       };
     };
-
-    # Expose the GUI over Tailscale; firewall restricts access to tailscale0.
-    guiAddress = "0.0.0.0:8384";
 
     user = username;
     group = "syncthing";
