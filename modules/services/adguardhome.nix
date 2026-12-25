@@ -1,6 +1,9 @@
 { serverLanIp, ... }:
 
 {
+  # Use AdGuard instead of DNS servers advertised by DHCP or IPv6 routers.
+  networking.networkmanager.settings."global-dns-domain-*".servers = serverLanIp;
+
   services.adguardhome = {
     enable = true;
     mutableSettings = true;
@@ -18,6 +21,9 @@
 
         # Use encrypted Quad9 DNS with malicious domain protection.
         upstream_dns = [ "https://dns.quad9.net/dns-query" ];
+        upstream_dns_file = "";
+        fallback_dns = [ ];
+        # Query Quad9 directly for dns.quad9.net so AdGuard avoids asking itself.
         bootstrap_dns = [ "9.9.9.9" "149.112.112.112" ];
 
         # Avoid forwarding client subnet information upstream.
