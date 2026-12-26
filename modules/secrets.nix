@@ -20,6 +20,9 @@
       restic-ssh = { };
       proton = { };
       frigate-config = { };
+      gluetun.restartUnits = [ "podman-gluetun.service" ];
+      radarr-api-key = { };
+      sonarr-api-key = { };
       tv-wake.owner = username;
       radicale-users.owner = "radicale";
       beszel-agent.restartUnits = [ "beszel-agent.service" ];

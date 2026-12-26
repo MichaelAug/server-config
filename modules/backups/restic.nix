@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   utils,
@@ -29,6 +30,7 @@ let
   ];
 
   hddMount = "/mnt/backup";
+  resticRuntimeDir = "/run/restic-backups-other";
 
   copyCommands =
     destination: names:
@@ -92,12 +94,45 @@ in
         "/srv/immich/profile"
         "/srv/immich/upload"
         "/var/lib/home-assistant/backups"
+
+        # Archives created by the applications.
+        "/var/lib/radarr/.config/Radarr/Backups"
+        "/var/lib/sonarr/.config/NzbDrone/Backups"
+        "/var/lib/private/prowlarr/Backups"
+        "/var/lib/jellyfin/data/backups"
+
+        "/var/lib/jellyfin/config"
+        "/var/lib/jellyfin/root/default"
+        "/var/lib/jellyfin/plugins/configurations"
+        "${resticRuntimeDir}/jellyfin.db"
+        "/var/lib/private/seerr/settings.json"
+        "${resticRuntimeDir}/db.sqlite3"
+        "/var/lib/qbittorrent/qBittorrent"
+      ];
+
+      exclude = [
+        "/var/lib/qbittorrent/qBittorrent/GeoDB"
+        "/var/lib/qbittorrent/qBittorrent/logs"
       ];
 
       # Give Immich's 02:00 database dump time to finish.
       timerConfig.OnCalendar = "02:15";
       pruneOpts = localRetention;
     };
+  };
+
+  # Snapshot live databases into Restic's runtime directory, removed on exit.
+  systemd.services.restic-backups-other.serviceConfig = {
+    RuntimeDirectoryMode = "0700";
+    # Let the other backups finish before reporting a missing database export.
+    ExecStartPre = lib.mkAfter [
+      "-${lib.getExe pkgs.sqlite} -readonly /var/lib/jellyfin/data/jellyfin.db '.backup ${resticRuntimeDir}/jellyfin.db'"
+      "-${lib.getExe pkgs.sqlite} -readonly /var/lib/private/seerr/db/db.sqlite3 '.backup ${resticRuntimeDir}/db.sqlite3'"
+    ];
+    ExecStartPost = [
+      "${pkgs.coreutils}/bin/test -s ${resticRuntimeDir}/jellyfin.db"
+      "${pkgs.coreutils}/bin/test -s ${resticRuntimeDir}/db.sqlite3"
+    ];
   };
 
   fileSystems.${hddMount} = {
