@@ -7,7 +7,10 @@ Seerr requests, so Seerr has no separate tailnet endpoint.
 
 ## Network and storage
 
-Only qBittorrent uses Mullvad. Keep it bound to `tun0` in the WebUI.
+qBittorrent shares Gluetun's network namespace. Keep it bound to `tun0` in
+the WebUI. Prowlarr uses Gluetun's HTTP proxy for all external requests.
+Keep Sonarr and Radarr on loopback and leave indexer redirects disabled
+so Prowlarr fetches torrent files through Mullvad.
 
 Under `/mnt/backup/media`, the `movies` and `series` categories save to
 `downloads/movies` and `downloads/series`. The libraries are sibling directories

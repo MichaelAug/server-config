@@ -29,6 +29,23 @@ in
   systemd.services = {
     radarr = manager;
     sonarr = manager;
+    prowlarr = {
+      wants = [ "podman-gluetun.service" ];
+      after = [ "podman-gluetun.service" ];
+      environment = {
+        HTTP_PROXY = "http://127.0.0.1:8888";
+        HTTPS_PROXY = "http://127.0.0.1:8888";
+        NO_PROXY = "localhost,127.0.0.1,::1";
+      };
+      # Podman translates the loopback proxy port to Gluetun's bridge address.
+      serviceConfig = {
+        IPAddressAllow = [
+          "localhost"
+          "10.88.0.0/16"
+        ];
+        IPAddressDeny = "any";
+      };
+    };
     seerr.environment.HOST = "127.0.0.1";
   };
 }

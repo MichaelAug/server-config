@@ -18,7 +18,8 @@
       ''--health-cmd=["/gluetun-entrypoint","healthcheck"]''
       "--health-interval=5s"
       "--health-timeout=5s"
-      "--health-start-period=10s"
+      # Give Gluetun time to retry Mullvad relays before Podman kills it.
+      "--health-start-period=90s"
       "--health-retries=3"
       "--health-on-failure=kill"
     ];
@@ -28,7 +29,12 @@
       VPN_TYPE = "wireguard";
       FIREWALL = "on";
       DNS_UPSTREAM_RESOLVER_TYPE = "dot";
+      HTTPPROXY = "on";
+      HTTPPROXY_STEALTH = "on";
     };
-    ports = [ "127.0.0.1:8081:8081" ];
+    ports = [
+      "127.0.0.1:8081:8081"
+      "127.0.0.1:8888:8888"
+    ];
   };
 }
