@@ -1,7 +1,7 @@
 { lib, ... }:
 
 let
-  manager.serviceConfig.UMask = lib.mkForce "0002";
+  mediaUmask = lib.mkForce "0007";
 in
 {
   services.radarr = {
@@ -27,8 +27,11 @@ in
   };
 
   systemd.services = {
-    radarr = manager;
-    sonarr = manager;
+    radarr.serviceConfig.UMask = mediaUmask;
+    sonarr.serviceConfig = {
+      UMask = mediaUmask;
+      StateDirectoryMode = "0700";
+    };
     prowlarr = {
       wants = [ "podman-gluetun.service" ];
       after = [ "podman-gluetun.service" ];

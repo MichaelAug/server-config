@@ -72,7 +72,10 @@ let
 in
 {
   # The native module writes the resolved API keys to its runtime config.
-  systemd.services.recyclarr.serviceConfig.UMask = "0077";
+  systemd.services.recyclarr.serviceConfig = {
+    StateDirectoryMode = "0700";
+    UMask = "0077";
+  };
 
   services.recyclarr = {
     enable = true;

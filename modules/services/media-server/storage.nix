@@ -15,9 +15,9 @@ let
     after = hdd.after ++ [ "media-directories.service" ];
   };
 
-  # Only create directories on the mounted HDD. Leave existing modes and owners alone.
+  # Restrict library access at the parent without changing existing media files.
   directories = pkgs.writeText "media-directories.conf" ''
-    d ${media} :2750 :root :media
+    d ${media} 2750 :root media
     d ${media}/movies :2770 :radarr :media
     d ${media}/series :2770 :sonarr :media
     d ${downloads} :2770 :qbittorrent :media

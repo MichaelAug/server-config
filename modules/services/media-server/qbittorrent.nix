@@ -13,10 +13,12 @@ in
     group = "media";
   };
 
+  # Keep /config owned by qBittorrent rather than the rootful Podman service.
+  systemd.tmpfiles.rules = [ "d /var/lib/qbittorrent 0700 qbittorrent media -" ];
+
   systemd.services.podman-qbittorrent = {
     bindsTo = lib.mkAfter [ "podman-gluetun.service" ];
     partOf = [ "podman-gluetun.service" ];
-    serviceConfig.StateDirectory = "qbittorrent";
   };
 
   virtualisation.oci-containers.containers.qbittorrent = {
@@ -28,7 +30,7 @@ in
     environment = {
       PUID = "1601";
       PGID = "1601";
-      UMASK = "002";
+      UMASK = "007";
       WEBUI_PORT = "8081";
     };
     volumes = [
