@@ -53,5 +53,9 @@
     vacuum-tube
     firefox
     zed-editor
+    (discord.override {
+      withOpenASAR = true;
+      withVencord = true;
+    })
   ];
 }
