@@ -33,6 +33,7 @@ Web services are accessible over HTTPS through Tailscale Serve.
 | Radicale | [8446](https://n150.tail617a34.ts.net:8446) |
 | Frigate | [8447](https://n150.tail617a34.ts.net:8447) |
 | Jellyfin | [8448](https://n150.tail617a34.ts.net:8448) |
+| Moonfin Web | [8448](https://n150.tail617a34.ts.net:8448/Moonfin/Web/) |
 | Beszel | [8449](https://n150.tail617a34.ts.net:8449) |
 | AdGuard Home | [8450](https://n150.tail617a34.ts.net:8450) |
 
