@@ -31,6 +31,7 @@ let
 
   hddMount = "/mnt/backup";
   resticRuntimeDir = "/run/restic-backups-other";
+  immichDb = config.services.immich.database.name;
 
   copyCommands =
     destination: names:
@@ -89,6 +90,7 @@ in
       passwordFile = config.sops.secrets.restic-other.path;
 
       paths = [
+        "${config.services.postgresqlBackup.location}/${immichDb}.sql.gz"
         "/srv/immich/backups"
         "/srv/immich/library"
         "/srv/immich/profile"
@@ -115,11 +117,14 @@ in
         "/var/lib/qbittorrent/qBittorrent/logs"
       ];
 
-      # Give Immich's 02:00 database dump time to finish.
       timerConfig.OnCalendar = "02:15";
       pruneOpts = localRetention;
     };
   };
+
+  # Wait for a fresh backup, but still back up other data if it fails.
+  systemd.services.restic-backups-other.wants = [ "postgresqlBackup-${immichDb}.service" ];
+  systemd.services.restic-backups-other.after = [ "postgresqlBackup-${immichDb}.service" ];
 
   # Snapshot live databases into Restic's runtime directory, removed on exit.
   systemd.services.restic-backups-other.serviceConfig = {
